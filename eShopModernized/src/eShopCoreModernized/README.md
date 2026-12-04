@@ -70,7 +70,7 @@ The application uses `appsettings.json` for configuration with support for Azure
 
 1. **Prerequisites:**
    - .NET 8 SDK
-   - SQL Server LocalDB (for local development)
+   - SQL Server LocalDB (only when `UseMockData` is set to `false`; the default mock data needs no database)
    - Visual Studio 2022 or VS Code
 
 2. **Local Development:**
