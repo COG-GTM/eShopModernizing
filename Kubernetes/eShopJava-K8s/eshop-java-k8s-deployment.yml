@@ -1,0 +1,184 @@
+# eShopJava (Java 21 / Spring Boot 3) catalog web app and REST API on Linux nodes, sharing the catalog SQL Server
+# database deployed by Kubernetes/eShopModernizedSQL-K8s (service "sql-data").
+apiVersion: v1
+kind: Secret
+metadata:
+  name: eshop-java-catalog-db
+type: Opaque
+stringData:
+  ConnectionStrings__CatalogDBContext: "Server=sql-data;Database=Microsoft.eShopOnContainers.Services.CatalogDb;User Id=sa;Password=Pass@word;TrustServerCertificate=True"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eshop-java-modernized
+  labels:
+    app: eshop-java-modernized
+    platform: java
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eshop-java-modernized
+  template:
+    metadata:
+      labels:
+        app: eshop-java-modernized
+        platform: java
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - name: eshop-java-modernized
+          image: eshop/javamodernized:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: AppSettings__UseMockData
+              value: "false"
+            - name: AppSettings__UseAzureStorage
+              value: "false"
+            - name: AppSettings__UseAzureActiveDirectory
+              value: "false"
+          envFrom:
+            - secretRef:
+                name: eshop-java-catalog-db
+          readinessProbe:
+            httpGet:
+              path: /health/detailed
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eshop-java-modernized
+  labels:
+    app: eshop-java-modernized
+spec:
+  selector:
+    app: eshop-java-modernized
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eshop-java-api
+  labels:
+    app: eshop-java-api
+    platform: java
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eshop-java-api
+  template:
+    metadata:
+      labels:
+        app: eshop-java-api
+        platform: java
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - name: eshop-java-api
+          image: eshop/javaapi:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: FeatureFlags__UseMockData
+              value: "false"
+          envFrom:
+            - secretRef:
+                name: eshop-java-catalog-db
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eshop-java-api
+  labels:
+    app: eshop-java-api
+spec:
+  selector:
+    app: eshop-java-api
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# eShopCoreModernized (.NET 8) on Linux, the "stable" side of the canary in eshop-catalog-canary-ingress.yml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eshop-core-modernized
+  labels:
+    app: eshop-core-modernized
+    platform: dotnet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eshop-core-modernized
+  template:
+    metadata:
+      labels:
+        app: eshop-core-modernized
+        platform: dotnet
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - name: eshop-core-modernized
+          image: eshop/coremodernized-linux:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+            - name: AppSettings__UseMockData
+              value: "false"
+          envFrom:
+            - secretRef:
+                name: eshop-java-catalog-db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eshop-core-modernized
+  labels:
+    app: eshop-core-modernized
+spec:
+  selector:
+    app: eshop-core-modernized
+  ports:
+    - port: 80
+      targetPort: 8080

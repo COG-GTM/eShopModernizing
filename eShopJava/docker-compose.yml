@@ -1,0 +1,104 @@
+# Linux side-by-side stack for the .NET -> Java cut-over:
+#   SQL Server (shared catalog DB) + eShopCoreModernized (.NET 8, :5002) + eShopJava catalog-web (:5003)
+#   + eShopJava catalog-api (:5117) + nginx (:80) running the repo's nginx.conf canary configuration.
+#
+#   docker compose -f eShopJava/docker-compose.yml up -d --build
+#   NGINX_RELOAD_CMD="docker compose -f eShopJava/docker-compose.yml exec -T nginx nginx -s reload" ./migrate-traffic.sh 25
+name: eshop-java-migration
+
+x-catalog-db: &catalog-db "Server=sqlserver,1433;Database=Microsoft.eShopOnContainers.Services.CatalogDb;User Id=sa;Password=${ESHOP_SA_PASSWORD:-Pass@word1234};TrustServerCertificate=True"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${ESHOP_SA_PASSWORD:-Pass@word1234}
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  eshop.java.modernized:
+    image: eshop/javamodernized:${TAG:-latest}
+    build:
+      context: .
+      args:
+        MODULE: catalog-web
+    environment:
+      ConnectionStrings__CatalogDBContext: *catalog-db
+      AppSettings__UseMockData: "false"
+      AppSettings__UseAzureStorage: ${ESHOP_USE_AZURE_STORAGE:-false}
+      AppSettings__UseAzureManagedIdentity: ${ESHOP_USE_MANAGED_IDENTITY:-false}
+      AppSettings__UseAzureActiveDirectory: ${ESHOP_USE_AZURE_AD:-false}
+      Azure__StorageConnectionString: ${ESHOP_AZURE_STORAGE_CONNECTION_STRING:-}
+      Azure__ActiveDirectory__TenantId: ${AZURE_ACTIVE_DIRECTORY_TENANT:-}
+      Azure__ActiveDirectory__ClientId: ${AZURE_ACTIVE_DIRECTORY_CLIENT_ID:-}
+      Azure__ActiveDirectory__ClientSecret: ${AZURE_ACTIVE_DIRECTORY_CLIENT_SECRET:-}
+    ports:
+      - "5003:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: on-failure
+
+  eshop.java.api:
+    image: eshop/javaapi:${TAG:-latest}
+    build:
+      context: .
+      args:
+        MODULE: catalog-api
+    environment:
+      ConnectionStrings__CatalogDBContext: *catalog-db
+      FeatureFlags__UseMockData: "false"
+    ports:
+      - "5117:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: on-failure
+
+  # The existing .NET 8 app, built for Linux so both stacks share the database during the canary.
+  eshop.core.modernized:
+    image: eshop/coremodernized-linux:${TAG:-latest}
+    build:
+      context: ../eShopModernized/src/eShopCoreModernized
+      dockerfile_inline: |
+        FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+        WORKDIR /src
+        COPY eShopModernized.csproj .
+        RUN dotnet restore eShopModernized.csproj
+        COPY . .
+        RUN dotnet publish eShopModernized.csproj -c Release -o /app
+        FROM mcr.microsoft.com/dotnet/aspnet:8.0
+        WORKDIR /app
+        COPY --from=build /app .
+        ENTRYPOINT ["dotnet", "eShopCoreModernized.dll"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__CatalogDBContext: *catalog-db
+      AppSettings__UseMockData: "false"
+      AppSettings__UseAzureStorage: "false"
+      AppSettings__UseAzureActiveDirectory: "false"
+    ports:
+      - "5002:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      eshop.java.modernized:
+        condition: service_started
+    restart: on-failure
+
+  nginx:
+    image: nginx:1.27-alpine
+    network_mode: host
+    volumes:
+      - ../nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - eshop.core.modernized
+      - eshop.java.modernized
+      - eshop.java.api

@@ -1,0 +1,30 @@
+# Bound from the same names eShopCoreAPI uses (FeatureFlags__*, ConnectionStrings__CatalogDBContext).
+spring:
+  application:
+    name: eshop-java-api
+  config:
+    import: classpath:eshop-domain.properties
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+eshop:
+  use-mock-data: ${FeatureFlags__UseMockData:${UseMockData:true}}
+  use-azure-managed-identity: ${FeatureFlags__UseAzureManagedIdentity:${UseAzureManagedIdentity:false}}
+  connection-string: ${ConnectionStrings__CatalogDBContext:${CatalogDBContext:}}
+
+springdoc:
+  swagger-ui:
+    path: /swagger
+  api-docs:
+    path: /swagger/v1/swagger.json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

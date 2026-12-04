@@ -1,0 +1,44 @@
+# Canary split for the catalog app with ingress-nginx, mirroring nginx-{0,25,50,75,100}percent.conf.
+# The primary Ingress sends traffic to the .NET Core service; the canary Ingress sends
+# "canary-weight" percent of requests to the Java service. Change the weight to 0/25/50/75/100 to migrate:
+#   kubectl annotate ingress eshop-catalog-java nginx.ingress.kubernetes.io/canary-weight=50 --overwrite
+# The canary cookie keeps a user on one stack so sign-in sessions and CSRF tokens stay valid.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: eshop-catalog
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: eshop-core-modernized
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: eshop-catalog-java
+  annotations:
+    nginx.ingress.kubernetes.io/canary: "true"
+    nginx.ingress.kubernetes.io/canary-weight: "25"
+    nginx.ingress.kubernetes.io/canary-by-cookie: eshop_catalog_canary
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: eshop-java-modernized
+                port:
+                  number: 80

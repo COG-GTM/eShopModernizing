@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::#content}, ~{::#scripts})}">
+<body>
+<div id="content">
+    <h2 class="esh-body-title">Edit</h2>
+    <form method="post" th:action="@{/Catalog/Edit/{id}(id=${item.id})}" th:object="${item}">
+        <th:block th:replace="~{fragments/item :: form('Edit')}"></th:block>
+    </form>
+</div>
+<th:block id="scripts">
+    <script th:src="@{/js/jquery.validate.min.js}"></script>
+    <script th:src="@{/js/jquery.validate.unobtrusive.min.js}"></script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::#content}, ~{})}">
+<body>
+<div id="content" class="esh-table">
+    <p class="esh-link-wrapper">
+        <a class="btn esh-button esh-button-primary" th:href="@{/Catalog/Create}">Create New</a>
+    </p>
+    <table th:replace="~{fragments/table :: catalogTable(${model.data})}"></table>
+    <div class="esh-pager">
+        <div class="container">
+            <article class="esh-pager-wrapper row">
+                <nav>
+                    <a th:href="@{/Catalog(pageSize=${model.itemsPerPage}, pageIndex=${model.actualPage - 1})}"
+                       th:classappend="${model.actualPage > 0} ? '' : 'esh-pager-item--hidden'"
+                       class="esh-pager-item esh-pager-item--navigable" id="Previous">Previous</a>
+                    <span class="esh-pager-item"
+                          th:text="|Showing ${model.itemsPerPage} of ${model.totalItems} products - Page ${model.actualPage + 1} - ${model.totalPages}|">
+                    </span>
+                    <a th:href="@{/Catalog(pageSize=${model.itemsPerPage}, pageIndex=${model.actualPage + 1})}"
+                       th:classappend="${model.actualPage < model.totalPages - 1} ? '' : 'esh-pager-item--hidden'"
+                       class="esh-pager-item esh-pager-item--navigable" id="Next">Next</a>
+                </nav>
+            </article>
+        </div>
+    </div>
+</div>
+</body>
+</html>

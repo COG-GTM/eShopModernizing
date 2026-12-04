@@ -1,0 +1,38 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<table class="table" th:fragment="catalogTable(items)">
+    <thead>
+        <tr class="esh-table-header">
+            <th></th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Brand</th>
+            <th>Type</th>
+            <th>Price</th>
+            <th>Picture name</th>
+            <th>Stock</th>
+            <th>Restock</th>
+            <th>Max stock</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="item : ${items}">
+            <td><img class="esh-thumbnail" th:src="${item.pictureUri}" /></td>
+            <td th:text="${item.name}"></td>
+            <td th:text="${item.description}"></td>
+            <td th:text="${item.catalogBrand?.brand}"></td>
+            <td th:text="${item.catalogType?.type}"></td>
+            <td class="esh-table-price" th:text="${#numbers.formatDecimal(item.price, 1, 2, 'POINT')}"></td>
+            <td th:text="${item.pictureFileName}"></td>
+            <td th:text="${item.availableStock}"></td>
+            <td th:text="${item.restockThreshold}"></td>
+            <td th:text="${item.maxStockThreshold}"></td>
+            <td>
+                <a class="esh-table-link" th:href="@{/Catalog/Edit/{id}(id=${item.id})}">Edit</a> |
+                <a class="esh-table-link" th:href="@{/Catalog/Details/{id}(id=${item.id})}">Details</a> |
+                <a class="esh-table-link" th:href="@{/Catalog/Delete/{id}(id=${item.id})}">Delete</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+</html>

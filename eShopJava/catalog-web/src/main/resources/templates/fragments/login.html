@@ -1,0 +1,13 @@
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<th:block th:fragment="login">
+    <form sec:authorize="isAuthenticated()" th:action="@{/Account/Logout}" method="post" id="logoutForm" class="navbar-right">
+        <ul class="nav navbar-nav navbar-right">
+            <li><a href="#" title="Manage" th:text="'Hello ' + ${#authentication.name} + '!'">Hello user!</a></li>
+            <li><a href="javascript:document.getElementById('logoutForm').submit()">Log off</a></li>
+        </ul>
+    </form>
+    <ul sec:authorize="!isAuthenticated()" class="nav navbar-nav navbar-right">
+        <li><a th:href="@{/Account/Login}">Log in</a></li>
+    </ul>
+</th:block>
+</html>
