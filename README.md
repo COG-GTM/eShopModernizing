@@ -57,9 +57,11 @@ The winforms application is a catalog management, and uses a WCF as a back-end. 
 
 ## Quick start: Running all apps together in your local Windows 10 PC with "Docker for Windows"
 
-You have more detailed procedures at the [Wiki](https://github.com/dotnet-architecture/eShopModernizing/wiki), but for the quickest way to get started and run all samples together using Docker for Windows, open a **"Developer Command Prompt for VS 2017 (or 2019)"** (to ensure you have right `msbuild` on `PATH`), go to the eShopModernizing root folder and run the `build.cmd` script.
+You have more detailed procedures at the [Wiki](https://github.com/dotnet-architecture/eShopModernizing/wiki), but for the quickest way to get started and run all samples together using Docker for Windows, open a **"Developer Command Prompt for VS 2022"** (to ensure you have right `msbuild` on `PATH`), go to the eShopModernizing root folder and run the `build.cmd` script.
 
-**Note: The current version uses netcoreapp3.0. You will need to instll the preview SDK and set Visual Studio to 'Use previews of the .NET Core SDK (under Options - Projects and Solutions - .NET Core).**
+> **Note:** the last step of `build.cmd` and `docker-compose up` currently fail; see [Known issues](#known-issues-with-buildcmd-and-docker-compose-up) below before you start.
+
+**Prerequisites:** Visual Studio 2022 version 17.8 or later (the N-Tier solution includes the .NET 8 `eShopCoreAPI` project, which older MSBuild can't restore) with the **ASP.NET and web development** workload (for `Microsoft.WebApplication.targets`) and the .NET Framework 4.6.1 and 4.7.2 targeting packs (the MVC and WebForms apps target .NET Framework 4.7.2, the WCF service 4.6.1), plus Docker Desktop switched to **Windows containers**. The .NET 8 catalog app (`eShopModernized/src/eShopCoreModernized`) needs the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) to run outside Docker.
 
 This script will:
 
@@ -75,7 +77,7 @@ You can check the just created Docker images by running `docker images` from the
 
 ![image](https://user-images.githubusercontent.com/1712635/38949583-a2c11ba2-42f7-11e8-9c10-b74f2a005186.png)
 
-Finally just run `docker-compose up` (in the root of the repo) to start all three projects and one SQL Server container. Once the containers are started:
+Finally just run `docker-compose up` (in the root of the repo) to start all four apps (the three above plus the .NET 8 catalog app, whose `eshop/coremodernized` image `docker-compose` builds itself from `eShopModernized/src/eShopCoreModernized`) and one SQL Server container. Once the containers are started:
 
 * MVC web app listens in: 
      - Port 5115 on the Docker Host (PC) network card IP
@@ -85,6 +87,9 @@ Finally just run `docker-compose up` (in the root of the repo) to start all thre
      - Port 80 on the internal container's IP
 * WCF service listens in port: 
      - Port 5113 on the Docker Host (PC) network card IP
+     - Port 80 on the internal container's IP
+* .NET 8 catalog app (eShopCoreModernized) listens in:
+     - Port 5002 on the Docker Host (PC) network card IP
      - Port 80 on the internal container's IP
 
 >**Note** You should be able to use `http://localhost:<port>` to access the desired application. 
@@ -96,6 +101,21 @@ In order to test the apps/containers from within the Docker host itself (the dev
 Then use the command `docker inspect  <CONTAINER-ID> -f {{.NetworkSettings.Networks.nat.IPAddress}}` to find the container's IP, and use that IP **and port 80** to access the container:
 
 ![accessing-container](./assets/internal-ip-access.png)
+
+### Known issues with `build.cmd` and `docker-compose up`
+
+* The SQL Server image in `docker-compose.yml`, `microsoft/mssql-server-windows-developer`, is no longer published on Docker Hub, so pulling the `sql.data` service fails.
+* The `eShopCoreModernized` Dockerfile uses .NET 6 images (`sdk:6.0` to build, `aspnet:6.0` to run), but the project targets .NET 8 (`net8.0`), so building the `eshop/coremodernized` image fails with `NETSDK1045` (and the .NET 6 runtime image couldn't run it either). The last step of `build.cmd` (`docker-compose ... build`) builds this image too, so `build.cmd` fails there.
+* Even once the image builds, its Dockerfile `ENTRYPOINT` runs `eShopModernized.dll`, but the project's assembly name is `eShopCoreModernized`, so the container exits and nothing listens on port 5002.
+
+To try the .NET 8 catalog app on its own without Docker (Windows, macOS or Linux, using its built-in mock data), install the .NET 8 SDK and run:
+
+```
+cd eShopModernized/src/eShopCoreModernized
+dotnet run --urls http://localhost:5002
+```
+
+Then open `http://localhost:5002`.
 
 ### The localhost loopback limitation in Windows Containers Docker hosts
 
