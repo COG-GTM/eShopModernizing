@@ -61,7 +61,7 @@ You have more detailed procedures at the [Wiki](https://github.com/dotnet-archit
 
 > **Note:** the last step of `build.cmd` and `docker-compose up` currently fail; see [Known issues](#known-issues-with-buildcmd-and-docker-compose-up) below before you start.
 
-**Prerequisites:** Visual Studio 2022 version 17.8 or later (the N-Tier solution includes the .NET 8 `eShopCoreAPI` project, which older MSBuild can't restore) with the **ASP.NET and web development** workload (for `Microsoft.WebApplication.targets`) and the .NET Framework 4.6.1 and 4.7.2 targeting packs (the MVC and WebForms apps target .NET Framework 4.7.2, the WCF service 4.6.1), the [NuGet CLI](https://www.nuget.org/downloads) (`nuget.exe`) on `PATH` (`build.cmd` calls `nuget restore`, and Visual Studio doesn't add it), plus Docker Desktop switched to **Windows containers**. The .NET 8 catalog app (`eShopModernized/src/eShopCoreModernized`) needs the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) to run outside Docker.
+**Prerequisites:** Visual Studio 2022 version 17.8 or later (the N-Tier solution includes the .NET 8 `eShopCoreAPI` project, which older MSBuild can't restore) with the **ASP.NET and web development** workload (for `Microsoft.WebApplication.targets`) and the .NET Framework 4.6.1 and 4.7.2 targeting packs (the MVC and WebForms apps target .NET Framework 4.7.2, the WCF service 4.6.1), plus Docker Desktop switched to **Windows containers**. The .NET 8 catalog app (`eShopModernized/src/eShopCoreModernized`) needs the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) to run outside Docker.
 
 This script will:
 
