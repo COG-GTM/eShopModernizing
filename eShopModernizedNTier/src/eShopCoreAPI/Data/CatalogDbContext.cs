@@ -64,6 +64,8 @@ public class CatalogDbContext : DbContext
             .IsRequired()
             .HasMaxLength(50);
 
+        builder.HasIndex(ci => ci.Name);
+
         builder.Property(ci => ci.Price)
             .IsRequired();
 
