@@ -36,6 +36,7 @@ public class CatalogService : ICatalogService
             .Include(c => c.CatalogBrand)
             .Include(c => c.CatalogType)
             .OrderBy(c => c.Name)
+            .ThenBy(c => c.Id)
             .Skip(pageSize * pageIndex)
             .Take(pageSize)
             .ToList();
