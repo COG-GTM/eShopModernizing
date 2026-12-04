@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(content, scripts)">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Catalog manager (MVC)'">Catalog manager (MVC)</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.css}" />
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+    <link rel="stylesheet" th:href="@{/css/base.css}" />
+    <link rel="stylesheet" th:href="@{/css/Site.css}" />
+    <script th:src="@{/js/modernizr-2.8.3.js}"></script>
+</head>
+<body>
+    <header class="navbar navbar-light navbar-static-top">
+        <div class="esh-header-brand">
+            <a th:href="@{/Catalog}">
+                <img th:src="@{/images/brand.png}" />
+            </a>
+            <th:block th:replace="~{fragments/login :: login}"></th:block>
+        </div>
+    </header>
+    <section class="esh-app-hero">
+        <div class="container esh-header">
+            <h1 class="esh-header-title">Catalog Manager<span>(MVC)</span></h1>
+        </div>
+    </section>
+
+    <th:block th:replace="${content}"></th:block>
+
+    <footer class="esh-app-footer">
+        <div class="container">
+            <article class="row">
+                <section class="col-sm-6">
+                    <img class="esh-app-footer-brand" th:src="@{/images/brand_dark.png}" />
+                </section>
+                <section class="col-sm-6">
+                    <img class="esh-app-footer-text hidden-xs" th:src="@{/images/main_footer_text.png}" width="335" height="26" alt="footer text image" />
+                    <br />
+                    <small th:text="${@environment.getProperty('HOSTNAME', 'localhost')} + ', ' + ${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm:ss')} + ' (Java)'">host, date</small>
+                </section>
+            </article>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/jquery-3.4.1.min.js}"></script>
+    <script th:src="@{/js/bootstrap.js}"></script>
+    <script th:src="@{/js/respond.js}"></script>
+    <script th:src="@{/js/site.js}"></script>
+    <th:block th:replace="${scripts}"></th:block>
+</body>
+</html>

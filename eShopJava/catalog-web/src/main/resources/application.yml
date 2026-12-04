@@ -1,0 +1,57 @@
+# Settings are bound from the same names the .NET app uses (appsettings.json keys as environment variables),
+# so the existing docker-compose / Kubernetes configuration can drive the Java service unchanged.
+spring:
+  application:
+    name: eshop-java-web
+  config:
+    import: classpath:eshop-domain.properties
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  thymeleaf:
+    cache: true
+  security:
+    oauth2:
+      client:
+        registration: {}
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+  servlet:
+    session:
+      cookie:
+        name: ESHOP_JAVA_SESSION
+
+eshop:
+  use-mock-data: ${AppSettings__UseMockData:${UseMockData:true}}
+  use-customization-data: ${AppSettings__UseCustomizationData:${UseCustomizationData:false}}
+  use-azure-storage: ${AppSettings__UseAzureStorage:${UseAzureStorage:false}}
+  use-azure-managed-identity: ${AppSettings__UseAzureManagedIdentity:${UseAzureManagedIdentity:false}}
+  use-azure-active-directory: ${AppSettings__UseAzureActiveDirectory:${UseAzureActiveDirectory:false}}
+  connection-string: ${ConnectionStrings__CatalogDBContext:${CatalogDBContext:}}
+  storage-connection-string: ${Azure__StorageConnectionString:${StorageConnectionString:}}
+  storage-account-name: ${Azure__StorageAccountName:}
+  storage-container: ${Azure__StorageContainer:pics}
+  azure-ad:
+    instance: ${Azure__ActiveDirectory__Instance:https://login.microsoftonline.com/}
+    tenant-id: ${Azure__ActiveDirectory__TenantId:${AzureActiveDirectoryTenant:}}
+    client-id: ${Azure__ActiveDirectory__ClientId:${AzureActiveDirectoryClientId:}}
+    client-secret: ${Azure__ActiveDirectory__ClientSecret:${AzureActiveDirectoryClientSecret:}}
+    post-logout-redirect-uri: ${Azure__ActiveDirectory__PostLogoutRedirectUri:${PostLogoutRedirectUri:}}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

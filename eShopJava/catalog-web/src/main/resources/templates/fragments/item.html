@@ -1,0 +1,134 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="details(item)">
+    <div class="row">
+        <div class="col-md-4">
+            <img class="col-md-8 esh-picture" th:src="${item.pictureUri}" />
+        </div>
+        <dl class="col-md-4 dl-horizontal">
+            <dt>Name</dt>
+            <dd th:text="${item.name}"></dd>
+            <dt>Description</dt>
+            <dd th:text="${item.description}"></dd>
+            <dt>Brand</dt>
+            <dd th:text="${item.catalogBrand?.brand}"></dd>
+            <dt>Type</dt>
+            <dd th:text="${item.catalogType?.type}"></dd>
+            <dt>Price</dt>
+            <dd th:text="${#numbers.formatDecimal(item.price, 1, 2, 'POINT')}"></dd>
+        </dl>
+        <dl class="col-md-4 dl-horizontal">
+            <dt>Picture name</dt>
+            <dd th:text="${item.pictureFileName}"></dd>
+            <dt>Stock</dt>
+            <dd th:text="${item.availableStock}"></dd>
+            <dt>Restock</dt>
+            <dd th:text="${item.restockThreshold}"></dd>
+            <dt>Max stock</dt>
+            <dd th:text="${item.maxStockThreshold}"></dd>
+        </dl>
+    </div>
+</th:block>
+
+<th:block th:fragment="form(mode)">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="row"><img class="esh-picture" th:src="${item.pictureUri}" /></div>
+                <div class="row" th:if="${useAzureStorage}">
+                    <div class="col-md-6">
+                        <label class="btn btn-default esh-button-upload">
+                            Upload image <input type="file" id="uploadEditorImage" accept="image/*" class="hidden" />
+                        </label>
+                        <input type="hidden" id="TempImageName" th:field="*{tempImageName}" />
+                    </div>
+                    <div class="esh-loader col-md-3 hidden"></div>
+                    <div class="col-md-6">
+                        <span class="text-danger field-validation-error" id="img-validation-error"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8 form-horizontal">
+                <div class="text-danger validation-summary-errors" th:if="${#fields.hasGlobalErrors()}">
+                    <ul><li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li></ul>
+                </div>
+                <input th:if="${mode == 'Edit'}" type="hidden" id="Id" th:field="*{id}" />
+                <input type="hidden" th:field="*{onReorder}" />
+                <input th:if="${mode == 'Create'}" type="hidden" th:field="*{pictureFileName}" />
+
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="name">Name</label>
+                    <div class="col-md-8">
+                        <input class="form-control" type="text" th:field="*{name}" />
+                        <span class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="description">Description</label>
+                    <div class="col-md-8">
+                        <input class="form-control" type="text" th:field="*{description}" />
+                        <span class="text-danger" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="catalogBrandId">Brand</label>
+                    <div class="col-md-8">
+                        <select class="form-control" th:field="*{catalogBrandId}">
+                            <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.brand}"></option>
+                        </select>
+                        <span class="text-danger" th:if="${#fields.hasErrors('catalogBrandId')}" th:errors="*{catalogBrandId}"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="catalogTypeId">Type</label>
+                    <div class="col-md-8">
+                        <select class="form-control" th:field="*{catalogTypeId}">
+                            <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.type}"></option>
+                        </select>
+                        <span class="text-danger" th:if="${#fields.hasErrors('catalogTypeId')}" th:errors="*{catalogTypeId}"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="price">Price</label>
+                    <div class="col-md-8">
+                        <input class="form-control" type="text" th:field="*{price}" />
+                        <span class="text-danger" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+                    </div>
+                </div>
+                <div class="form-group" th:if="${mode == 'Edit'}">
+                    <label class="control-label col-md-2" for="pictureFileName">Picture name</label>
+                    <div class="col-md-8">
+                        <input class="form-control" type="text" th:field="*{pictureFileName}" readonly="readonly" title="Not allowed for edition" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="availableStock">Stock</label>
+                    <div class="col-md-8">
+                        <input class="form-control" type="number" th:field="*{availableStock}" />
+                        <span class="text-danger" th:if="${#fields.hasErrors('availableStock')}" th:errors="*{availableStock}"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="restockThreshold">Restock</label>
+                    <div class="col-md-8">
+                        <input class="form-control" type="number" th:field="*{restockThreshold}" />
+                        <span class="text-danger" th:if="${#fields.hasErrors('restockThreshold')}" th:errors="*{restockThreshold}"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="maxStockThreshold">Max stock</label>
+                    <div class="col-md-8">
+                        <input class="form-control" type="number" th:field="*{maxStockThreshold}" />
+                        <span class="text-danger" th:if="${#fields.hasErrors('maxStockThreshold')}" th:errors="*{maxStockThreshold}"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-offset-2 col-md-8 text-right esh-button-actions">
+                        <a class="btn esh-button esh-button-secondary" th:href="@{/Catalog}">[ Cancel ]</a>
+                        <input type="submit" th:value="${mode == 'Edit'} ? '[ Save ]' : '[ Create ]'" class="btn esh-button esh-button-primary" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+</html>

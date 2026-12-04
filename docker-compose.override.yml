@@ -65,6 +65,32 @@ services:
     depends_on:
       - sql.data
 
+  eshop.java.modernized:
+    environment:
+      - CatalogDBContext=Server=sql.data;Database=Microsoft.eShopOnContainers.Services.CatalogDb;User Id=sa;Password=Pass@word;TrustServerCertificate=True
+      - UseMockData=False
+      - UseCustomizationData=False
+      - UseAzureStorage=${ESHOP_USE_AZURE_STORAGE:-False}
+      - UseAzureManagedIdentity=${ESHOP_USE_MANAGED_IDENTITY:-False}
+      - StorageConnectionString=${ESHOP_AZURE_STORAGE_CONNECTION_STRING}
+      - UseAzureActiveDirectory=${ESHOP_USE_AZURE_AD:-False}
+      - AzureActiveDirectoryClientId=${AZURE_ACTIVE_DIRECTORY_CLIENT_ID}
+      - AzureActiveDirectoryTenant=${AZURE_ACTIVE_DIRECTORY_TENANT}
+      - AzureActiveDirectoryClientSecret=${AZURE_ACTIVE_DIRECTORY_CLIENT_SECRET}
+    ports:
+      - "5003:8080"
+    depends_on:
+      - sql.data
+
+  eshop.java.api:
+    environment:
+      - CatalogDBContext=Server=sql.data;Database=Microsoft.eShopOnContainers.Services.CatalogDb;User Id=sa;Password=Pass@word;TrustServerCertificate=True
+      - UseMockData=False
+    ports:
+      - "5117:8080"
+    depends_on:
+      - sql.data
+
 networks:
   default:
     external:

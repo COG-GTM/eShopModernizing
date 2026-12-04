@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::#content}, ~{})}">
+<body>
+<div id="content">
+    <h2 class="esh-body-title">Delete</h2>
+    <div class="container">
+        <h3>Are you sure you want to delete this?</h3>
+        <th:block th:replace="~{fragments/item :: details(${item})}"></th:block>
+        <form method="post" th:action="@{/Catalog/Delete/{id}(id=${item.id})}">
+            <div class="form-actions no-color text-right esh-button-actions">
+                <a class="btn esh-button esh-button-secondary" th:href="@{/Catalog}">[ Cancel ]</a>
+                <input type="submit" value="[ Delete ]" class="btn esh-button esh-button-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

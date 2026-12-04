@@ -9,18 +9,22 @@
    sudo nginx -s reload
    ```
 
-2. **Verify Legacy System Health**
+2. **Verify System Health**
    ```bash
-   curl http://localhost:5001/health
+   curl http://localhost/dotnet/api/health   # eShopCoreModernized (.NET 8)
+   curl http://localhost/java/api/health     # eShopJava catalog-web (Java 21)
+   curl http://localhost:5001/health         # modernized .NET Framework app
    ```
 
 ## Gradual Rollback
 
-1. **Reduce .NET Core Traffic Gradually**
+1. **Reduce Java Traffic Gradually** (catalog split between eShopCoreModernized on :5002 and eShopJava on :5003)
    - 100% → 75%: `./migrate-traffic.sh 75`
    - 75% → 50%: `./migrate-traffic.sh 50`
    - 50% → 25%: `./migrate-traffic.sh 25`
-   - 25% → 0%: Restore original nginx.conf
+   - 25% → 0%: `./migrate-traffic.sh 0` (all catalog traffic back on .NET Core)
+   - Users stay pinned to one stack through the `eshop_catalog_backend_<pct>` cookie; each stage uses a new cookie name so clients are re-bucketed when the percentage changes.
+   - Check which stack served a request with the `X-Catalog-Backend` response header.
 
 2. **Monitor During Rollback**
    - Check error rates in Application Insights

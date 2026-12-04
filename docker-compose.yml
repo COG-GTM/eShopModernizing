@@ -34,6 +34,28 @@ services:
     depends_on:
       - sql.data
 
+  # Java 21 / Spring Boot 3 port of eShopCoreModernized (MVC) and eShopCoreAPI. These are Linux images; on a
+  # Windows-container host use eShopJava/docker-compose.yml (Linux SQL Server + .NET + Java + nginx canary) instead.
+  eshop.java.modernized:
+    image: eshop/javamodernized:${TAG:-latest}
+    build:
+      context: ./eShopJava
+      dockerfile: Dockerfile
+      args:
+        MODULE: catalog-web
+    depends_on:
+      - sql.data
+
+  eshop.java.api:
+    image: eshop/javaapi:${TAG:-latest}
+    build:
+      context: ./eShopJava
+      dockerfile: Dockerfile
+      args:
+        MODULE: catalog-api
+    depends_on:
+      - sql.data
+
   sql.data:
     image: microsoft/mssql-server-windows-developer
 

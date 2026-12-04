@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::#content}, ~{})}">
+<body>
+<div id="content" class="container">
+    <h2 class="esh-body-title text-danger">Access denied</h2>
+    <p>You do not have access to this resource.</p>
+    <a class="esh-link-item" th:href="@{/Catalog}">[ Back to list ]</a>
+</div>
+</body>
+</html>
