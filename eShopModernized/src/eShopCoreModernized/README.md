@@ -69,7 +69,7 @@ The application uses `appsettings.json` for configuration with support for Azure
 ## Development Setup
 
 1. **Prerequisites:**
-   - .NET 6+ SDK
+   - .NET 8 SDK
    - SQL Server LocalDB (for local development)
    - Visual Studio 2022 or VS Code
 
