@@ -105,7 +105,7 @@ Then use the command `docker inspect  <CONTAINER-ID> -f {{.NetworkSettings.Netwo
 ### Known issues with `build.cmd` and `docker-compose up`
 
 * The SQL Server image in `docker-compose.yml`, `microsoft/mssql-server-windows-developer`, is no longer published on Docker Hub, so pulling the `sql.data` service fails.
-* The `eShopCoreModernized` Dockerfile builds with the .NET 6 SDK image, but the project targets .NET 8 (`net8.0`), so building the `eshop/coremodernized` image fails with `NETSDK1045`. The last step of `build.cmd` (`docker-compose ... build`) builds this image too, so `build.cmd` fails there.
+* The `eShopCoreModernized` Dockerfile uses .NET 6 images (`sdk:6.0` to build, `aspnet:6.0` to run), but the project targets .NET 8 (`net8.0`), so building the `eshop/coremodernized` image fails with `NETSDK1045` (and the .NET 6 runtime image couldn't run it either). The last step of `build.cmd` (`docker-compose ... build`) builds this image too, so `build.cmd` fails there.
 * Even once the image builds, its Dockerfile `ENTRYPOINT` runs `eShopModernized.dll`, but the project's assembly name is `eShopCoreModernized`, so the container exits and nothing listens on port 5002.
 
 To try the .NET 8 catalog app on its own without Docker (Windows, macOS or Linux, using its built-in mock data), install the .NET 8 SDK and run:
