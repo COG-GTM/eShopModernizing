@@ -21,6 +21,8 @@ The application uses `appsettings.json` for configuration with support for Azure
 
 ### Key Configuration Settings
 
+`UseMockData` is `true` by default (in-memory catalog, no database). Set it to `false` to use SQL Server via the `CatalogDBContext` connection string (LocalDB by default).
+
 ```json
 {
   "AppSettings": {
