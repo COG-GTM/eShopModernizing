@@ -24,7 +24,7 @@ The application uses `appsettings.json` for configuration with support for Azure
 ```json
 {
   "AppSettings": {
-    "UseMockData": false,
+    "UseMockData": true,
     "UseCustomizationData": false,
     "UseAzureStorage": false,
     "UseAzureManagedIdentity": false,
