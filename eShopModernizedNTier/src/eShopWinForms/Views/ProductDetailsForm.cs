@@ -12,7 +12,9 @@ namespace eShopWinForms
      */
     public partial class ProductDetailsForm : Form
     {
+        private const decimal MaxPrice = 1000000m;
         private readonly CatalogItem _item;
+        private readonly string _originalPriceText;
 
         public ProductDetailsForm(CatalogItem item, int stockToday, Image picture, bool lowStock)
         {
@@ -25,6 +27,7 @@ namespace eShopWinForms
             nameInput.Text = item.Name;
             descriptionInput.Text = item.Description;
             priceInput.Text = item.Price.ToString("F2", CultureInfo.InvariantCulture);
+            _originalPriceText = priceInput.Text;
             brandValue.Text = item.CatalogBrand != null ? item.CatalogBrand.Brand : item.CatalogBrandId.ToString();
             typeValue.Text = item.CatalogType != null ? item.CatalogType.Type : item.CatalogTypeId.ToString();
             stockValue.Text = lowStock ? String.Format("{0} units - LOW STOCK", stockToday) : String.Format("{0} units", stockToday);
@@ -54,7 +57,7 @@ namespace eShopWinForms
         private void saveButton_Click(object sender, EventArgs e)
         {
             decimal price;
-            if (String.IsNullOrWhiteSpace(nameInput.Text) || !decimal.TryParse(priceInput.Text, NumberStyles.Number, CultureInfo.InvariantCulture, out price) || price < 0)
+            if (String.IsNullOrWhiteSpace(nameInput.Text) || !decimal.TryParse(priceInput.Text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out price) || price > MaxPrice)
             {
                 MessageBox.Show("Please enter a name and a valid price (e.g. 19.50).", "Invalid product", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -62,7 +65,8 @@ namespace eShopWinForms
 
             _item.Name = nameInput.Text.Trim();
             _item.Description = descriptionInput.Text.Trim();
-            _item.Price = price;
+            if (priceInput.Text != _originalPriceText)
+                _item.Price = price;
             DialogResult = DialogResult.OK;
             Close();
         }
