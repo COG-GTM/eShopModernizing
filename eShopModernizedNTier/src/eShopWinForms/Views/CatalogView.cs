@@ -130,6 +130,8 @@ namespace eShopWinForms
 
         public void SetShipmentView(IEnumerable<CatalogItem> items)
         {
+            int selectedListIndex = listBox1.SelectedIndex;
+            int selectedProductIndex = productIdInput.SelectedIndex;
             listBox1.Items.Clear();
             productIdInput.Items.Clear();
             foreach (CatalogItem catalogItem in items)
@@ -137,6 +139,10 @@ namespace eShopWinForms
                 listBox1.Items.Add(String.Format("{0} - {1}", catalogItem.Id, catalogItem.Name));
                 productIdInput.Items.Add(catalogItem.Id);
             }
+            if (selectedListIndex < listBox1.Items.Count)
+                listBox1.SelectedIndex = selectedListIndex;
+            if (selectedProductIndex < productIdInput.Items.Count)
+                productIdInput.SelectedIndex = selectedProductIndex;
         }
 
         /*
