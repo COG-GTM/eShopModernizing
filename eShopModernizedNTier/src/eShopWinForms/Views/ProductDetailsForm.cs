@@ -14,7 +14,6 @@ namespace eShopWinForms
     {
         private const decimal MaxPrice = 1000000m;
         private readonly CatalogItem _item;
-        private readonly string _originalPriceText;
 
         public ProductDetailsForm(CatalogItem item, int stockToday, Image picture, bool lowStock)
         {
@@ -25,9 +24,9 @@ namespace eShopWinForms
             pictureBox.Image = picture;
             idValue.Text = item.Id.ToString();
             nameInput.Text = item.Name;
+            descriptionInput.MaxLength = 4000;
             descriptionInput.Text = item.Description;
-            priceInput.Text = item.Price.ToString("F2", CultureInfo.InvariantCulture);
-            _originalPriceText = priceInput.Text;
+            priceInput.Text = item.Price.ToString("0.00##", CultureInfo.InvariantCulture);
             brandValue.Text = item.CatalogBrand != null ? item.CatalogBrand.Brand : item.CatalogBrandId.ToString();
             typeValue.Text = item.CatalogType != null ? item.CatalogType.Type : item.CatalogTypeId.ToString();
             stockValue.Text = lowStock ? String.Format("{0} units - LOW STOCK", stockToday) : String.Format("{0} units", stockToday);
@@ -65,8 +64,7 @@ namespace eShopWinForms
 
             _item.Name = nameInput.Text.Trim();
             _item.Description = descriptionInput.Text.Trim();
-            if (priceInput.Text != _originalPriceText)
-                _item.Price = price;
+            _item.Price = price;
             DialogResult = DialogResult.OK;
             Close();
         }
