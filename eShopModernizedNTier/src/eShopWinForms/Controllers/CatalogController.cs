@@ -74,6 +74,7 @@ namespace eShopWinForms.Controllers
                 item.CatalogType = null;
                 _service.UpdateCatalogItem(item);
                 LoadCatalogItems(_brandFilter, _typeFilter);
+                SetShipmentView();
             }
         }
 

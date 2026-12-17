@@ -21,6 +21,9 @@ namespace eShopWinForms
         {
             InitializeComponent();
             listView1.AutoResizeColumns(ColumnHeaderAutoResizeStyle.HeaderSize);
+#if NET5_0_OR_GREATER
+            searchTextBox.PlaceholderText = "Filter by name or description...";
+#endif
         }
 
         private const int LowStockThreshold = 20;
@@ -118,7 +121,8 @@ namespace eShopWinForms
          */
         public bool EditProductDetails(CatalogItem item, int stockToday)
         {
-            using (ProductDetailsForm form = new ProductDetailsForm(item, stockToday, Image.FromFile(CatalogImageFolder + item.Picturefilename), stockToday < LowStockThreshold))
+            using (Image picture = Image.FromFile(CatalogImageFolder + item.Picturefilename))
+            using (ProductDetailsForm form = new ProductDetailsForm(item, stockToday, picture, stockToday < LowStockThreshold))
             {
                 return form.ShowDialog(this) == DialogResult.OK;
             }
@@ -126,6 +130,8 @@ namespace eShopWinForms
 
         public void SetShipmentView(IEnumerable<CatalogItem> items)
         {
+            listBox1.Items.Clear();
+            productIdInput.Items.Clear();
             foreach (CatalogItem catalogItem in items)
             {
                 listBox1.Items.Add(String.Format("{0} - {1}", catalogItem.Id, catalogItem.Name));
