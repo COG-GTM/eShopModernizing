@@ -23,7 +23,14 @@ namespace eShopWinForms
             listView1.AutoResizeColumns(ColumnHeaderAutoResizeStyle.HeaderSize);
         }
 
+        private const int LowStockThreshold = 20;
+
+        /* Item assets are stored relative to the program executable's directory. In the database, they have a filename.
+           We depend on the fact that this filename refences an image already in the "assets" directory */
+        private static readonly string CatalogImageFolder = Environment.CurrentDirectory + "\\..\\..\\..\\Assets\\Images\\Catalog\\";
+
         private CatalogController _controller;
+        public event ProductDetailsHandler<ICatalogView> productDetailsRequested;
         public event ViewHandler<ICatalogView> filterChanged;
         public event SearchStockHandler<ICatalogView> searchStockButtonClicked;
         public event AvailabilityHandler<ICatalogView> availabilityButtonClicked;
@@ -45,20 +52,75 @@ namespace eShopWinForms
         /*
          * Populates the gridview with catalog items and applies an appropriate discount to their price if there is one.
          */
-        public void SetCatalogItems(IEnumerable<CatalogItem> items, double discountVal)
+        public void SetCatalogItems(IEnumerable<CatalogItem> items, double discountVal, Dictionary<int, int> stockToday)
         {
             foreach (CatalogItem catalogItem in items)
             {
+                int stock = stockToday[catalogItem.Id];
                 double price = double.Parse(catalogItem.Price.ToString());
                 double discountPrice = price * (1 - discountVal);
 
-                /* Item assets are stored relative to the program executable's directory. In the database, they have a filename.
-                   We depend on the fact that this filename refences an image already in the "assets" directory */
-                string imagename = Environment.CurrentDirectory + "\\..\\..\\..\\Assets\\Images\\Catalog\\" + catalogItem.Picturefilename;
-                Image img = Image.FromFile(imagename);
-                Image thumb = img.GetThumbnailImage(384, 216, null, IntPtr.Zero);
+                Image thumb = Image.FromFile(CatalogImageFolder + catalogItem.Picturefilename).GetThumbnailImage(384, 216, null, IntPtr.Zero);
 
-                catalogItemDataGridView.Rows.Add(thumb, catalogItem.Id.ToString(), catalogItem.Name, catalogItem.Description, String.Concat("$", discountPrice.ToString("F")));
+                int rowIndex = catalogItemDataGridView.Rows.Add(thumb, catalogItem.Id.ToString(), catalogItem.Name, catalogItem.Description, String.Concat("$", discountPrice.ToString("F")), stock.ToString());
+                if (stock < LowStockThreshold)
+                {
+                    DataGridViewRow row = catalogItemDataGridView.Rows[rowIndex];
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(255, 205, 210);
+                    row.DefaultCellStyle.ForeColor = Color.DarkRed;
+                    row.Cells[Stock.Index].Style.Font = new Font(catalogItemDataGridView.Font, FontStyle.Bold);
+                }
+            }
+            ApplySearchFilter();
+        }
+
+        /*
+         * Hides grid rows whose name and description don't contain the search text, then refreshes the status bar.
+         */
+        private void ApplySearchFilter()
+        {
+            string query = searchTextBox.Text.Trim();
+            int visible = 0;
+            int lowStock = 0;
+            foreach (DataGridViewRow row in catalogItemDataGridView.Rows)
+            {
+                string text = String.Concat(row.Cells[ItemName.Index].Value, " ", row.Cells[Description.Index].Value);
+                row.Visible = text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!row.Visible)
+                    continue;
+
+                visible++;
+                if (int.Parse(row.Cells[Stock.Index].Value.ToString()) < LowStockThreshold)
+                    lowStock++;
+            }
+
+            catalogStatusLabel.Text = String.Format("Showing {0} of {1} items   |   {2} low stock today (under {3} units)   |   Double-click a product for details",
+                visible, catalogItemDataGridView.Rows.Count, lowStock, LowStockThreshold);
+            catalogStatusLabel.ForeColor = lowStock > 0 ? Color.DarkRed : Color.DarkGreen;
+        }
+
+        private void searchTextBox_TextChanged(object sender, EventArgs e)
+        {
+            ApplySearchFilter();
+        }
+
+        private void catalogItemDataGridView_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            int id = int.Parse(catalogItemDataGridView.Rows[e.RowIndex].Cells[Id.Index].Value.ToString());
+            productDetailsRequested.Invoke(this, new ProductDetailsEventArgs(id));
+        }
+
+        /*
+         * Shows the product details dialog. Returns true when the user edited and saved the item.
+         */
+        public bool EditProductDetails(CatalogItem item, int stockToday)
+        {
+            using (ProductDetailsForm form = new ProductDetailsForm(item, stockToday, Image.FromFile(CatalogImageFolder + item.Picturefilename), stockToday < LowStockThreshold))
+            {
+                return form.ShowDialog(this) == DialogResult.OK;
             }
         }
 

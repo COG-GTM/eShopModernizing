@@ -10,6 +10,8 @@ namespace eShopWinForms.Controllers
         /*Reference to the service (for fetching data) and the view (so we can tell the view how to update)*/
         private ICatalogService _service;
         private ICatalogView _view;
+        private int _brandFilter;
+        private int _typeFilter;
 
         public CatalogController(ICatalogService service, ICatalogView view)
         {
@@ -18,6 +20,7 @@ namespace eShopWinForms.Controllers
             this._view.filterChanged += new ViewHandler<ICatalogView>(this.filterChanged);
             this._view.availabilityButtonClicked += new AvailabilityHandler<ICatalogView>(this.addAvailability);
             this._view.searchStockButtonClicked += new SearchStockHandler<ICatalogView>(this.searchStockAvailable);
+            this._view.productDetailsRequested += new ProductDetailsHandler<ICatalogView>(this.showProductDetails);
         }
 
         /*
@@ -41,6 +44,7 @@ namespace eShopWinForms.Controllers
 
             _service.CreateAvailableStock(shipment);
             _view.NotifyAvailabilityUpdated();
+            LoadCatalogItems(_brandFilter, _typeFilter);
         }
 
         /*
@@ -52,6 +56,25 @@ namespace eShopWinForms.Controllers
             int res = _service.GetAvailableStock(e.date, e.itemId);
 
             _view.ShowStockAvailability(e, res);
+        }
+
+        /*
+         * Shows the details of a catalog item and, if the user edited and saved it, persists the change through the service.
+         */
+        private void showProductDetails(ICatalogView view, ProductDetailsEventArgs e)
+        {
+            CatalogItem item = _service.FindCatalogItem(e.itemId);
+            if (item == null)
+                return;
+
+            int stock = _service.GetAvailableStock(DateTime.Today, e.itemId);
+            if (_view.EditProductDetails(item, stock))
+            {
+                item.CatalogBrand = null;
+                item.CatalogType = null;
+                _service.UpdateCatalogItem(item);
+                LoadCatalogItems(_brandFilter, _typeFilter);
+            }
         }
 
         /*
@@ -74,14 +97,20 @@ namespace eShopWinForms.Controllers
          */
         public void LoadCatalogItems(int brandIdFilter, int typeIdFilter)
         {
+            _brandFilter = brandIdFilter;
+            _typeFilter = typeIdFilter;
             _view.ClearGrid();
             IEnumerable<CatalogItem> items = _service.GetCatalogItems(brandIdFilter, typeIdFilter);
+            Dictionary<int, int> stockToday = new Dictionary<int, int>();
+            foreach (CatalogItem item in items)
+                stockToday[item.Id] = _service.GetAvailableStock(DateTime.Today, item.Id);
+
             double discountVal = 0;
             DiscountItem discount = _service.GetDiscount(DateTime.Now);
             if (discount != null)
                 discountVal = discount.Size;
 
-            _view.SetCatalogItems(items, discountVal);
+            _view.SetCatalogItems(items, discountVal, stockToday);
         }
 
 
