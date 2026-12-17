@@ -37,12 +37,16 @@
             this.label1 = new System.Windows.Forms.Label();
             this.typeFilter = new System.Windows.Forms.Label();
             this.catalogTypeComboBox = new System.Windows.Forms.ComboBox();
+            this.searchLabel = new System.Windows.Forms.Label();
+            this.searchTextBox = new System.Windows.Forms.TextBox();
+            this.catalogStatusLabel = new System.Windows.Forms.Label();
             this.catalogItemDataGridView = new System.Windows.Forms.DataGridView();
             this.Preview = new System.Windows.Forms.DataGridViewImageColumn();
             this.Id = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.ItemName = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Description = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Price = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Stock = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.tableLayoutPanel4 = new System.Windows.Forms.TableLayoutPanel();
             this.monthCalendar1 = new System.Windows.Forms.MonthCalendar();
@@ -125,14 +129,15 @@
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel2.Controls.Add(this.tableLayoutPanel3, 0, 0);
             this.tableLayoutPanel2.Controls.Add(this.catalogItemDataGridView, 0, 1);
+            this.tableLayoutPanel2.Controls.Add(this.catalogStatusLabel, 0, 2);
             this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel2.Location = new System.Drawing.Point(2, 2);
             this.tableLayoutPanel2.Margin = new System.Windows.Forms.Padding(2);
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
-            this.tableLayoutPanel2.RowCount = 2;
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 6.866953F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 93.13305F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
+            this.tableLayoutPanel2.RowCount = 3;
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 28F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
@@ -162,22 +167,26 @@
             // tableLayoutPanel3
             // 
             this.tableLayoutPanel3.AutoScroll = true;
-            this.tableLayoutPanel3.ColumnCount = 4;
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 28.4375F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 71.5625F));
+            this.tableLayoutPanel3.ColumnCount = 6;
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 45F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 150F));
             this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 380F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 150F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 55F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel3.Controls.Add(this.catalogBrandComboBox, 3, 0);
             this.tableLayoutPanel3.Controls.Add(this.label1, 2, 0);
             this.tableLayoutPanel3.Controls.Add(this.typeFilter, 0, 0);
             this.tableLayoutPanel3.Controls.Add(this.catalogTypeComboBox, 1, 0);
+            this.tableLayoutPanel3.Controls.Add(this.searchLabel, 4, 0);
+            this.tableLayoutPanel3.Controls.Add(this.searchTextBox, 5, 0);
             this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel3.Location = new System.Drawing.Point(2, 2);
             this.tableLayoutPanel3.Margin = new System.Windows.Forms.Padding(2);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
             this.tableLayoutPanel3.RowCount = 1;
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel3.Size = new System.Drawing.Size(868, 20);
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(868, 24);
             this.tableLayoutPanel3.TabIndex = 0;
             // 
             // catalogBrandComboBox
@@ -187,7 +196,7 @@
             this.catalogBrandComboBox.Location = new System.Drawing.Point(489, 2);
             this.catalogBrandComboBox.Margin = new System.Windows.Forms.Padding(2);
             this.catalogBrandComboBox.Name = "catalogBrandComboBox";
-            this.catalogBrandComboBox.Size = new System.Drawing.Size(101, 20);
+            this.catalogBrandComboBox.Size = new System.Drawing.Size(140, 20);
             this.catalogBrandComboBox.TabIndex = 3;
             this.catalogBrandComboBox.ValueMember = "Brand";
             this.catalogBrandComboBox.SelectedIndexChanged += new System.EventHandler(this.catalogBrandComboBox_SelectedIndexChanged);
@@ -221,13 +230,38 @@
             this.catalogTypeComboBox.Location = new System.Drawing.Point(126, 2);
             this.catalogTypeComboBox.Margin = new System.Windows.Forms.Padding(2);
             this.catalogTypeComboBox.Name = "catalogTypeComboBox";
-            this.catalogTypeComboBox.Size = new System.Drawing.Size(96, 20);
+            this.catalogTypeComboBox.Size = new System.Drawing.Size(140, 20);
             this.catalogTypeComboBox.TabIndex = 2;
             this.catalogTypeComboBox.ValueMember = "Id";
             this.catalogTypeComboBox.SelectedIndexChanged += new System.EventHandler(this.catalogTypeComboBox_SelectedIndexChanged);
             // 
+            // searchLabel
+            // 
+            this.searchLabel.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.searchLabel.AutoSize = true;
+            this.searchLabel.Name = "searchLabel";
+            this.searchLabel.TabIndex = 4;
+            this.searchLabel.Text = "Search";
+            // 
+            // searchTextBox
+            // 
+            this.searchTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.searchTextBox.Margin = new System.Windows.Forms.Padding(2);
+            this.searchTextBox.Name = "searchTextBox";
+            this.searchTextBox.TabIndex = 5;
+            this.searchTextBox.TextChanged += new System.EventHandler(this.searchTextBox_TextChanged);
+            // 
+            // catalogStatusLabel
+            // 
+            this.catalogStatusLabel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.catalogStatusLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.catalogStatusLabel.Name = "catalogStatusLabel";
+            this.catalogStatusLabel.TabIndex = 2;
+            this.catalogStatusLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
             // catalogItemDataGridView
             // 
+            this.catalogItemDataGridView.AllowUserToAddRows = false;
             this.catalogItemDataGridView.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.DisplayedCells;
             this.catalogItemDataGridView.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.DisplayedCells;
             this.catalogItemDataGridView.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -236,7 +270,8 @@
             this.Id,
             this.ItemName,
             this.Description,
-            this.Price});
+            this.Price,
+            this.Stock});
             this.catalogItemDataGridView.Dock = System.Windows.Forms.DockStyle.Fill;
             this.catalogItemDataGridView.Location = new System.Drawing.Point(2, 26);
             this.catalogItemDataGridView.Margin = new System.Windows.Forms.Padding(2);
@@ -245,6 +280,7 @@
             this.catalogItemDataGridView.RowTemplate.Height = 33;
             this.catalogItemDataGridView.Size = new System.Drawing.Size(868, 326);
             this.catalogItemDataGridView.TabIndex = 1;
+            this.catalogItemDataGridView.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.catalogItemDataGridView_CellDoubleClick);
             // 
             // Preview
             // 
@@ -281,6 +317,13 @@
             this.Price.Name = "Price";
             this.Price.ReadOnly = true;
             this.Price.Width = 56;
+            // 
+            // Stock
+            // 
+            this.Stock.HeaderText = "Stock Today";
+            this.Stock.Name = "Stock";
+            this.Stock.ReadOnly = true;
+            this.Stock.Width = 80;
             // 
             // tabPage1
             // 
@@ -612,6 +655,10 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn ItemName;
         private System.Windows.Forms.DataGridViewTextBoxColumn Description;
         private System.Windows.Forms.DataGridViewTextBoxColumn Price;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Stock;
+        private System.Windows.Forms.Label searchLabel;
+        private System.Windows.Forms.TextBox searchTextBox;
+        private System.Windows.Forms.Label catalogStatusLabel;
         private System.Windows.Forms.ColumnHeader Date;
         private System.Windows.Forms.ColumnHeader ItemId;
         private System.Windows.Forms.ColumnHeader Availability;

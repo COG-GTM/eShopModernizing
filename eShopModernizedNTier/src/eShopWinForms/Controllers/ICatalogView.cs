@@ -10,6 +10,7 @@ namespace eShopWinForms.Controllers
     public delegate void ViewHandler<ICatalogView>(ICatalogView sender, FilterEventArgs e);
     public delegate void AvailabilityHandler<ICatalogView>(ICatalogView sender, AvailabilityEventArgs e);
     public delegate void SearchStockHandler<ICatalogView>(ICatalogView sender, SearchStockEventArgs e);
+    public delegate void ProductDetailsHandler<ICatalogView>(ICatalogView sender, ProductDetailsEventArgs e);
 
     /*
      * Whenever we need to filter catalog items, we invoke an event and pass
@@ -62,15 +63,29 @@ namespace eShopWinForms.Controllers
 
         }
     }
+    /*
+     * When the user opens the details of a catalog item, we invoke an event and pass the item's id.
+     */
+    public class ProductDetailsEventArgs : EventArgs
+    {
+        public int itemId;
+
+        public ProductDetailsEventArgs(int id)
+        {
+            itemId = id;
+        }
+    }
+
     public interface ICatalogView
     {
         event ViewHandler<ICatalogView> filterChanged;
         event AvailabilityHandler<ICatalogView> availabilityButtonClicked;
         event SearchStockHandler<ICatalogView> searchStockButtonClicked;
+        event ProductDetailsHandler<ICatalogView> productDetailsRequested;
 
         /*All of the methods we want our view to be able to do are defined below*/
         void SetController(CatalogController controller);
-        void SetCatalogItems(IEnumerable<CatalogItem> items, double discountVal);
+        void SetCatalogItems(IEnumerable<CatalogItem> items, double discountVal, Dictionary<int, int> stockToday);
         void SetDiscountBanner(String bannerText);
         void SetTypeFilter(Dictionary<int, string> typeFilters);
         void SetBrandFilter(Dictionary<int, string> brandFilter);
@@ -78,5 +93,6 @@ namespace eShopWinForms.Controllers
         void NotifyAvailabilityUpdated();
         void ShowStockAvailability(SearchStockEventArgs args, int stock);
         void SetShipmentView(IEnumerable<CatalogItem> items);
+        bool EditProductDetails(CatalogItem item, int stockToday);
     }
 }
